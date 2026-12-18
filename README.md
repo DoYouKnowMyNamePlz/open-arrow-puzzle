@@ -1,0 +1,53 @@
+# Open Arrow Puzzle
+
+A small arrow-escape puzzle game for Linux. Tap an arrow to pull its line out
+of the board, following every bend. A line can only escape when its path is
+clear, so the order of taps matters. Clear all lines to finish the level.
+
+![Open Arrow Puzzle](icon.png)
+
+## Install
+
+### Flatpak
+
+```bash
+flatpak install --user ./io.github.DoYouKnowMyNamePlz.OpenArrowPuzzle.flatpak
+flatpak run io.github.DoYouKnowMyNamePlz.OpenArrowPuzzle
+```
+
+### AppImage
+
+```bash
+chmod +x Open-Arrow-Puzzle-x86_64.AppImage
+./Open-Arrow-Puzzle-x86_64.AppImage
+```
+
+### From source
+
+Needs a C compiler and SDL2 development files.
+
+```bash
+make
+./open-arrow-puzzle
+```
+
+## Controls
+
+| Action | Input |
+|---|---|
+| Pull an arrow | Left-click on its line |
+| Pan the board | Left-click and drag |
+| Zoom | Mouse wheel, `+` / `-` |
+| Pause menu | `Esc`, `P`, or the pause button |
+| Restart level | `R` |
+| Previous / next level | `<` / `>` or arrow keys |
+| Quit | `Q` |
+
+The pause menu has Resume, Restart, Previous, Next and Level Select. Levels
+unlock in order: each level becomes available after the previous one is cleared.
+
+## Files
+
+- `src/main.c` — the game (C11 + SDL2)
+- `io.github.DoYouKnowMyNamePlz.OpenArrowPuzzle.yml` — Flatpak manifest
+- `Makefile`, desktop file and `metainfo.xml` — build and desktop integration

@@ -1,0 +1,6 @@
+build-dir/
+build-dir2/
+repo/
+AppDir/
+squashfs-root/
+*.o

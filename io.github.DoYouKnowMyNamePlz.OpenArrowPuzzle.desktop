@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Open Arrow Puzzle
+GenericName=Arrow Puzzle Game
+Comment=Pull the neon arrows out of the maze in the right order
+Exec=open-arrow-puzzle
+Icon=io.github.DoYouKnowMyNamePlz.OpenArrowPuzzle
+Terminal=false
+Categories=Game;
+Keywords=puzzle;arrow;maze;logic;
+StartupNotify=true

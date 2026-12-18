@@ -1,0 +1,30 @@
+app-id: io.github.DoYouKnowMyNamePlz.OpenArrowPuzzle
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: open-arrow-puzzle
+
+finish-args:
+  - --share=ipc
+  - --socket=x11
+  - --socket=wayland
+  - --device=dri
+
+modules:
+  - name: open-arrow-puzzle
+    buildsystem: simple
+    build-commands:
+      - make
+      - make install
+    sources:
+      - type: file
+        path: src/main.c
+        dest: src
+      - type: file
+        path: Makefile
+      - type: file
+        path: io.github.DoYouKnowMyNamePlz.OpenArrowPuzzle.desktop
+      - type: file
+        path: icon.png
+      - type: file
+        path: metainfo.xml

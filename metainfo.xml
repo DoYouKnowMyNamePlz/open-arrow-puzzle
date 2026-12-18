@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.DoYouKnowMyNamePlz.OpenArrowPuzzle</id>
+  <name>Open Arrow Puzzle</name>
+  <summary>Pull the neon arrows out of the maze in the right order</summary>
+  <description>
+    <p>
+      A logic puzzle: each level is a knot of coloured lines. Tap an arrow to
+      pull its whole line out, following every bend. A line can only leave when
+      nothing blocks its path, so the order of taps matters. Clear every line
+      to finish the level.
+    </p>
+    <p>Features: hundreds of levels, four difficulties, a level selector, pause menu, grid overlay and zoom.</p>
+  </description>
+  <launchable type="desktop-id">io.github.DoYouKnowMyNamePlz.OpenArrowPuzzle.desktop</launchable>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <categories>
+    <category>Game</category>
+  </categories>
+  <releases>
+    <release version="1.0" date="2026-12-17">
+      <description><p>First release.</p></description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>
