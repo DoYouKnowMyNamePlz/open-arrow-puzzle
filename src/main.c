@@ -94,7 +94,6 @@ static int unlocked = 1;    /* highest level the player may play */
 static const int lock_levels = 1;
 static int paused = 0;
 static int level_select_open = 0, select_page = 0;
-static const char *tier_names[] = {"EASY", "NOVICE", "HARD", "SUPER HARD"};
 
 static void save_progress(int lv);
 
@@ -379,7 +378,7 @@ static void gen_level(Level *L, int num) {
     static const int hihi[4] = {10, 24, 50, 110};
 
     L->W = W; L->H = H; L->level = num; L->tier = tier;
-    L->hearts = (tier <= 1) ? 3 : (tier == 2 ? 4 : 6);
+    L->hearts = 5;
     L->won = 0; L->lost = 0;
 
     int budget = W * H * 9 / 10;
@@ -829,7 +828,7 @@ static void draw_heart(SDL_Renderer *r, int cx, int cy, int s, int filled) {
 /* HUD: pause, grid, restart, prev, next */
 typedef struct { SDL_Rect rect; const char *label; } Button;
 static Button hud_buttons[5];
-static Button pause_buttons[5];
+static Button pause_buttons[6];
 static Button select_buttons[SELECT_PAGE + 3];
 static char select_labels[SELECT_PAGE][16];
 
@@ -860,7 +859,7 @@ static void next_level(void) {
 }
 
 static int ui_button_at(int mx, int my, int *hit) {
-    int count = paused ? 5 : (level.won || level.lost) ? 1 : 5;
+    int count = paused ? 6 : (level.won || level.lost) ? 1 : 0;
     for (int i=0;i<count;i++) {
         SDL_Rect b = paused ? pause_buttons[i].rect : hud_buttons[i].rect;
         if (mx>=b.x && mx<b.x+b.w && my>=b.y && my<b.y+b.h) { *hit=i; return 1; }
@@ -878,14 +877,9 @@ static void activate_button(int hit) {
             select_page = (level.level - 1) / SELECT_PAGE;
             level_select_open = 1;
         }
+        else if (hit==5) show_grid = !show_grid;
     } else if (level.won || level.lost) {
         if (hit==0) { if (level.won) next_level(); else restart_level(); }
-    } else {
-        if (hit==0) paused=1;
-        else if (hit==1) show_grid=!show_grid;
-        else if (hit==2) restart_level();
-        else if (hit==3) prev_level();
-        else if (hit==4) next_level();
     }
 }
 
@@ -969,22 +963,9 @@ static void render(SDL_Renderer *r, SDL_Window *win) {
     snprintf(buf, sizeof(buf), "LV.%d", level.level);
     draw_text(r, buf, 16, 18, 3, (SDL_Color){170,175,195,255});
 
-    const char *tag = tier_names[level.tier];
-    draw_text(r, tag, (w - text_width(tag,2))/2, 3, 2, (SDL_Color){235,90,255,255});
-    int nh = level.hearts, spacing = 21;
+    int nh = level.hearts, spacing = 36;
     for (int i=0;i<nh;i++)
-        draw_heart(r, w/2 - (nh-1)*spacing/2 + i*spacing, 42, 9, i < level.hearts);
-
-    hud_buttons[0] = (Button){{w-370, 12, 60, 32}, "II"};
-    hud_buttons[1] = (Button){{w-294, 12, 60, 32}, "#"};
-    hud_buttons[2] = (Button){{w-218, 12, 60, 32}, "R"};
-    hud_buttons[3] = (Button){{w-142, 12, 60, 32}, "<"};
-    hud_buttons[4] = (Button){{w-66,  12, 60, 32}, ">"};
-    for (int i=0;i<5;i++) {
-        int en = (i==3 && level.level<=1) ? 0
-               : (i==4 && lock_levels && level.level>=unlocked) ? 0 : 1;
-        draw_button(r, hud_buttons[i], en, (i==1 && show_grid) || (i==0 && paused));
-    }
+        draw_heart(r, w/2 - (nh-1)*spacing/2 + i*spacing, 30, 10, i < level.hearts);
 
     /* hints / overlays */
     if (level_hint_timer && !level.won && !level.lost && !paused) {
@@ -1032,7 +1013,7 @@ static void render(SDL_Renderer *r, SDL_Window *win) {
     } else if (paused) {
         SDL_SetRenderDrawColor(r, 0, 0, 0, 200);
         SDL_RenderFillRect(r, &(SDL_Rect){0,0,w,h});
-        int pw=480, ph=405, px=(w-pw)/2, py=(h-ph)/2;
+        int pw=480, ph=465, px=(w-pw)/2, py=(h-ph)/2;
         SDL_SetRenderDrawColor(r, 24, 26, 48, 255);
         SDL_RenderFillRect(r, &(SDL_Rect){px,py,pw,ph});
         SDL_SetRenderDrawColor(r, 235, 90, 255, 255);
@@ -1040,7 +1021,7 @@ static void render(SDL_Renderer *r, SDL_Window *win) {
         draw_text(r, "PAUSED", px+(pw-text_width("PAUSED",5))/2, py+42, 5,
                   (SDL_Color){255,255,255,255});
         char info[64];
-        snprintf(info, sizeof(info), "LV.%d  %s", level.level, tier_names[level.tier]);
+        snprintf(info, sizeof(info), "LV.%d", level.level);
         draw_text(r, info, px+(pw-text_width(info,2))/2, py+110, 2,
                   (SDL_Color){180,190,215,255});
         pause_buttons[0]=(Button){{px+35, py+170, 195, 50}, "RESUME"};
@@ -1053,6 +1034,8 @@ static void render(SDL_Renderer *r, SDL_Window *win) {
         draw_button(r, pause_buttons[3], !lock_levels || level.level<unlocked, 0);
         pause_buttons[4] = (Button){{px+35, py+300, 410, 50}, "LEVEL SELECT"};
         draw_button(r, pause_buttons[4], 1, 0);
+        pause_buttons[5] = (Button){{px+35, py+365, 410, 50}, "GRID LINES"};
+        draw_button(r, pause_buttons[5], 1, show_grid);
     } else if (level.won || level.lost) {
         SDL_SetRenderDrawColor(r, 0, 0, 0, 190);
         SDL_RenderFillRect(r, &(SDL_Rect){0,0,w,h});
@@ -1191,8 +1174,8 @@ int main(int argc, char **argv) {
                     else if (hit == 21 && select_page < maxpage-1) select_page++;
                     else if (hit == 22) level_select_open = 0;
                     pan_candidate = 0; pan_ui_click = 1;
-                } else if (ui_button_at(mx, my, &hit)) {
-                    activate_button(hit);
+                } else if (paused || level.won || level.lost) {
+                    if (ui_button_at(mx, my, &hit)) activate_button(hit);
                     pan_candidate = 0; pan_ui_click = 1;
                 } else {
                     pan_candidate = 1; panning = 0; pan_ui_click = 0;

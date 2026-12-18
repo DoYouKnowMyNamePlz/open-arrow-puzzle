@@ -43,8 +43,9 @@ make
 | Previous / next level | `<` / `>` or arrow keys |
 | Quit | `Q` |
 
-The pause menu has Resume, Restart, Previous, Next and Level Select. Levels
-unlock in order: each level becomes available after the previous one is cleared.
+The pause menu has Resume, Restart, Previous, Next, Level Select and Grid
+Lines — open it with `Esc` or `P`. Levels unlock in order: each level becomes
+available after the previous one is cleared. Every level gives you five hearts.
 
 ## Files
 
