@@ -44,9 +44,15 @@ make
 | Previous / next level | `<` / `>` or arrow keys |
 | Quit | `Q` |
 
-The pause menu has Resume, Restart, Previous, Next, Level Select and Grid
-Lines — open it with `Esc` or `P`. Levels unlock in order: each level becomes
-available after the previous one is cleared. Every level gives you five hearts.
+The pause menu has Resume, Restart, Previous, Next and Level Select, plus
+MUSIC and SOUND sliders — open it with `Esc` or `P`. Levels unlock in order:
+each level becomes available after the previous one is cleared. Every level
+gives you five hearts. Music plays continuously; the whoosh sound plays when
+you tap an arrow.
+
+## Audio credits
+
+See `Music Attributions.txt` for the music and sound-effect credits.
 
 ## Files
 

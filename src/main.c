@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include "audio.h"
 
 /* ------------------------------------------------------------------ */
 /* Small deterministic PRNG so every level number is always the same.  */
@@ -650,6 +651,7 @@ static void tap_path(Level *L, int idx) {
     if (L->won || L->lost || paused) return;
     Path *p = &L->paths[idx];
     if (p->state != 0) return;
+    audio_play_click();
     if (can_escape(L, idx)) {
         Point h = p->pts[p->n-1];
         int edge = (p->dir==D_LEFT) ? h.x : (p->dir==D_RIGHT) ? L->W-1-h.x
@@ -830,6 +832,8 @@ typedef struct { SDL_Rect rect; const char *label; } Button;
 static Button hud_buttons[5];
 static SDL_Rect grid_button_rect;
 static Button pause_buttons[6];
+static SDL_Rect music_slider_rect, sfx_slider_rect;
+static int active_slider = 0;   /* 1 = music, 2 = sound effects */
 static Button select_buttons[SELECT_PAGE + 3];
 static char select_labels[SELECT_PAGE][16];
 
@@ -849,6 +853,18 @@ static void draw_button(SDL_Renderer *r, Button b, int enabled, int highlight) {
 static void reset_view(void) {
     pan_x = pan_y = pan_target_x = pan_target_y = 0.0f;
 }
+static void draw_slider(SDL_Renderer *r, const char *label, SDL_Rect rect, float vol) {
+    draw_text(r, label, rect.x - 105, rect.y - 2, 2, (SDL_Color){200,210,230,255});
+    SDL_SetRenderDrawColor(r, 70, 72, 95, 255);
+    SDL_RenderFillRect(r, &rect);
+    SDL_Rect fill = {rect.x, rect.y, (int)(rect.w*vol), rect.h};
+    SDL_SetRenderDrawColor(r, 160, 80, 240, 255);
+    SDL_RenderFillRect(r, &fill);
+    SDL_Rect knob = {rect.x + (int)(rect.w*vol) - 3, rect.y - 4, 6, rect.h + 8};
+    SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
+    SDL_RenderFillRect(r, &knob);
+}
+
 static void restart_level(void) { paused = 0; reset_view(); gen_level(&level, level.level); }
 static void prev_level(void) {
     if (level.level > 1) { paused = 0; reset_view(); gen_level(&level, level.level - 1); }
@@ -860,7 +876,7 @@ static void next_level(void) {
 }
 
 static int ui_button_at(int mx, int my, int *hit) {
-    int count = paused ? 6 : (level.won || level.lost) ? 1 : 0;
+    int count = paused ? 5 : (level.won || level.lost) ? 1 : 0;
     for (int i=0;i<count;i++) {
         SDL_Rect b = paused ? pause_buttons[i].rect : hud_buttons[i].rect;
         if (mx>=b.x && mx<b.x+b.w && my>=b.y && my<b.y+b.h) { *hit=i; return 1; }
@@ -878,7 +894,6 @@ static void activate_button(int hit) {
             select_page = (level.level - 1) / SELECT_PAGE;
             level_select_open = 1;
         }
-        else if (hit==5) show_grid = !show_grid;
     } else if (level.won || level.lost) {
         if (hit==0) { if (level.won) next_level(); else restart_level(); }
     }
@@ -1022,7 +1037,7 @@ static void render(SDL_Renderer *r, SDL_Window *win) {
     } else if (paused) {
         SDL_SetRenderDrawColor(r, 0, 0, 0, 200);
         SDL_RenderFillRect(r, &(SDL_Rect){0,0,w,h});
-        int pw=480, ph=465, px=(w-pw)/2, py=(h-ph)/2;
+        int pw=480, ph=530, px=(w-pw)/2, py=(h-ph)/2;
         SDL_SetRenderDrawColor(r, 24, 26, 48, 255);
         SDL_RenderFillRect(r, &(SDL_Rect){px,py,pw,ph});
         SDL_SetRenderDrawColor(r, 235, 90, 255, 255);
@@ -1043,8 +1058,10 @@ static void render(SDL_Renderer *r, SDL_Window *win) {
         draw_button(r, pause_buttons[3], !lock_levels || level.level<unlocked, 0);
         pause_buttons[4] = (Button){{px+35, py+300, 410, 50}, "LEVEL SELECT"};
         draw_button(r, pause_buttons[4], 1, 0);
-        pause_buttons[5] = (Button){{px+35, py+365, 410, 50}, "GRID LINES"};
-        draw_button(r, pause_buttons[5], 1, show_grid);
+        music_slider_rect = (SDL_Rect){px+150, py+372, 250, 14};
+        sfx_slider_rect   = (SDL_Rect){px+150, py+430, 250, 14};
+        draw_slider(r, "MUSIC", music_slider_rect, audio_get_music_volume());
+        draw_slider(r, "SOUND", sfx_slider_rect, audio_get_sfx_volume());
     } else if (level.won || level.lost) {
         SDL_SetRenderDrawColor(r, 0, 0, 0, 190);
         SDL_RenderFillRect(r, &(SDL_Rect){0,0,w,h});
@@ -1121,6 +1138,7 @@ int main(int argc, char **argv) {
         SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC | SDL_RENDERER_TARGETTEXTURE);
     if (!r) { fprintf(stderr, "Renderer failed: %s\n", SDL_GetError()); return 1; }
     SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
+    audio_init();
 
     int current = load_progress();
     gen_level(&level, current);
@@ -1184,7 +1202,26 @@ int main(int argc, char **argv) {
                     else if (hit == 22) level_select_open = 0;
                     pan_candidate = 0; pan_ui_click = 1;
                 } else if (paused || level.won || level.lost) {
-                    if (ui_button_at(mx, my, &hit)) activate_button(hit);
+                    int on_slider = 0;
+                    if (paused) {
+                        SDL_Rect *sr = NULL;
+                        if (mx>=music_slider_rect.x && mx<music_slider_rect.x+music_slider_rect.w &&
+                            my>=music_slider_rect.y-6 && my<music_slider_rect.y+music_slider_rect.h+6) {
+                            sr = &music_slider_rect; active_slider = 1;
+                        } else if (mx>=sfx_slider_rect.x && mx<sfx_slider_rect.x+sfx_slider_rect.w &&
+                                   my>=sfx_slider_rect.y-6 && my<sfx_slider_rect.y+sfx_slider_rect.h+6) {
+                            sr = &sfx_slider_rect; active_slider = 2;
+                        }
+                        if (sr) {
+                            float v = (float)(mx - sr->x) / (float)sr->w;
+                            if (v<0) v=0;
+                            if (v>1) v=1;
+                            if (active_slider==1) audio_set_music_volume(v);
+                            else audio_set_sfx_volume(v);
+                            on_slider = 1;
+                        }
+                    }
+                    if (!on_slider && ui_button_at(mx, my, &hit)) activate_button(hit);
                     pan_candidate = 0; pan_ui_click = 1;
                 } else {
                     SDL_Rect gb = grid_button_rect;
@@ -1196,6 +1233,14 @@ int main(int argc, char **argv) {
                         pan_start_x = mx; pan_start_y = my;
                     }
                 }
+            } else if (ev.type == SDL_MOUSEMOTION && active_slider &&
+                       (ev.motion.state & SDL_BUTTON_LMASK)) {
+                SDL_Rect *sr = active_slider==1 ? &music_slider_rect : &sfx_slider_rect;
+                float v = (float)(ev.motion.x - sr->x) / (float)sr->w;
+                if (v<0) v=0;
+                if (v>1) v=1;
+                if (active_slider==1) audio_set_music_volume(v);
+                else audio_set_sfx_volume(v);
             } else if (ev.type == SDL_MOUSEMOTION && pan_candidate &&
                        (ev.motion.state & SDL_BUTTON_LMASK)) {
                 int dx = ev.motion.x - pan_start_x;
@@ -1213,7 +1258,7 @@ int main(int argc, char **argv) {
             } else if (ev.type == SDL_MOUSEBUTTONUP && ev.button.button == SDL_BUTTON_LEFT) {
                 if (pan_candidate && !panning && !pan_ui_click)
                     tap_at(ev.button.x, ev.button.y);
-                pan_candidate = 0; panning = 0; pan_ui_click = 0;
+                pan_candidate = 0; panning = 0; pan_ui_click = 0; active_slider = 0;
             }
         }
         Uint32 now = SDL_GetTicks();
@@ -1240,6 +1285,7 @@ int main(int argc, char **argv) {
         }
     }
 
+    audio_shutdown();
     SDL_DestroyRenderer(r);
     SDL_DestroyWindow(win);
     SDL_Quit();

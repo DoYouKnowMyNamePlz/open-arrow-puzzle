@@ -21,6 +21,22 @@ modules:
         path: src/main.c
         dest: src
       - type: file
+        path: src/audio.c
+        dest: src
+      - type: file
+        path: src/audio.h
+        dest: src
+      - type: file
+        path: src/minimp3.h
+        dest: src
+      - type: file
+        path: src/minimp3_ex.h
+        dest: src
+      - type: file
+        path: Game Music.mp3
+      - type: file
+        path: dbsound-short-simple-whoosh-609448.mp3
+      - type: file
         path: Makefile
       - type: file
         path: io.github.DoYouKnowMyNamePlz.OpenArrowPuzzle.desktop
