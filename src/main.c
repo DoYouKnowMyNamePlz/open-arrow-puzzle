@@ -828,6 +828,7 @@ static void draw_heart(SDL_Renderer *r, int cx, int cy, int s, int filled) {
 /* HUD: pause, grid, restart, prev, next */
 typedef struct { SDL_Rect rect; const char *label; } Button;
 static Button hud_buttons[5];
+static SDL_Rect grid_button_rect;
 static Button pause_buttons[6];
 static Button select_buttons[SELECT_PAGE + 3];
 static char select_labels[SELECT_PAGE][16];
@@ -966,6 +967,14 @@ static void render(SDL_Renderer *r, SDL_Window *win) {
     int nh = level.hearts, spacing = 36;
     for (int i=0;i<nh;i++)
         draw_heart(r, w/2 - (nh-1)*spacing/2 + i*spacing, 30, 10, i < level.hearts);
+
+    /* small grid toggle on the right */
+    grid_button_rect = (SDL_Rect){w-46, 14, 34, 30};
+    SDL_SetRenderDrawColor(r, show_grid ? 122 : 64, show_grid ? 70 : 66,
+                           show_grid ? 205 : 88, 255);
+    SDL_RenderFillRect(r, &grid_button_rect);
+    draw_text(r, "#", grid_button_rect.x + (34 - text_width("#",2))/2,
+              grid_button_rect.y + 9, 2, (SDL_Color){220,225,240,255});
 
     /* hints / overlays */
     if (level_hint_timer && !level.won && !level.lost && !paused) {
@@ -1178,8 +1187,14 @@ int main(int argc, char **argv) {
                     if (ui_button_at(mx, my, &hit)) activate_button(hit);
                     pan_candidate = 0; pan_ui_click = 1;
                 } else {
-                    pan_candidate = 1; panning = 0; pan_ui_click = 0;
-                    pan_start_x = mx; pan_start_y = my;
+                    SDL_Rect gb = grid_button_rect;
+                    if (mx>=gb.x && mx<gb.x+gb.w && my>=gb.y && my<gb.y+gb.h) {
+                        show_grid = !show_grid;
+                        pan_candidate = 0; pan_ui_click = 1;
+                    } else {
+                        pan_candidate = 1; panning = 0; pan_ui_click = 0;
+                        pan_start_x = mx; pan_start_y = my;
+                    }
                 }
             } else if (ev.type == SDL_MOUSEMOTION && pan_candidate &&
                        (ev.motion.state & SDL_BUTTON_LMASK)) {

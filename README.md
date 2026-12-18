@@ -37,6 +37,7 @@ make
 |---|---|
 | Pull an arrow | Left-click on its line |
 | Pan the board | Left-click and drag |
+| Toggle grid lines | Small `#` box at top-right, `G`, or pause menu |
 | Zoom | Mouse wheel, `+` / `-` |
 | Pause menu | `Esc`, `P`, or the pause button |
 | Restart level | `R` |
