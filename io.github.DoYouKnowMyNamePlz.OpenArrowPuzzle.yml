@@ -38,6 +38,8 @@ modules:
       - type: file
         path: dbsound-short-simple-whoosh-609448.mp3
       - type: file
+        path: Fail.mp3
+      - type: file
         path: Makefile
       - type: file
         path: io.github.DoYouKnowMyNamePlz.OpenArrowPuzzle.desktop

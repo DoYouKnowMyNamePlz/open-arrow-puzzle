@@ -651,8 +651,8 @@ static void tap_path(Level *L, int idx) {
     if (L->won || L->lost || paused) return;
     Path *p = &L->paths[idx];
     if (p->state != 0) return;
-    audio_play_click();
     if (can_escape(L, idx)) {
+        audio_play_click();
         Point h = p->pts[p->n-1];
         int edge = (p->dir==D_LEFT) ? h.x : (p->dir==D_RIGHT) ? L->W-1-h.x
                  : (p->dir==D_UP) ? h.y : L->H-1-h.y;
@@ -664,6 +664,7 @@ static void tap_path(Level *L, int idx) {
         p->pull_speed = 6.0f / duration;   /* fast exits */
         p->state = 1;
     } else {
+        audio_play_fail();
         p->shake = 0.35f;
         L->hearts--;
         if (L->hearts <= 0) { L->hearts = 0; L->lost = 1; }

@@ -48,7 +48,7 @@ The pause menu has Resume, Restart, Previous, Next and Level Select, plus
 MUSIC and SOUND sliders — open it with `Esc` or `P`. Levels unlock in order:
 each level becomes available after the previous one is cleared. Every level
 gives you five hearts. Music plays continuously; the whoosh sound plays when
-you tap an arrow.
+you release an arrow, and Fail.mp3 plays when a tap costs a heart.
 
 ## Audio credits
 

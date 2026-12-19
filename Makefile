@@ -24,3 +24,4 @@ install: open-arrow-puzzle
 	install -Dm644 metainfo.xml $(DESTDIR)/app/share/metainfo/$(APP_ID).metainfo.xml
 	install -Dm644 "Game Music.mp3" $(DESTDIR)/app/share/open-arrow-puzzle/"Game Music.mp3"
 	install -Dm644 dbsound-short-simple-whoosh-609448.mp3 $(DESTDIR)/app/share/open-arrow-puzzle/dbsound-short-simple-whoosh-609448.mp3
+	install -Dm644 Fail.mp3 $(DESTDIR)/app/share/open-arrow-puzzle/Fail.mp3

@@ -5,11 +5,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-static mp3dec_file_info_t music, sfx;
-static int music_ok = 0, sfx_ok = 0;
+static mp3dec_file_info_t music, sfx, fail;
+static int music_ok = 0, sfx_ok = 0, fail_ok = 0;
 static SDL_AudioDeviceID dev = 0;
-static size_t music_pos = 0, sfx_pos = 0;
-static int music_ch = 2, sfx_ch = 2;
+static size_t music_pos = 0, sfx_pos = 0, fail_pos = 0;
+static int music_ch = 2, sfx_ch = 2, fail_ch = 2;
 static float music_vol = 0.5f, sfx_vol = 0.7f;
 
 static char *find_res(const char *name) {
@@ -69,6 +69,14 @@ static void audio_cb(void *userdata, Uint8 *buffer, int len) {
                 sfx_pos++;
             }
         }
+        if (fail_ok) {
+            size_t idx = fail_pos * (size_t)fail_ch;
+            if (idx + 1 < fail.samples) {
+                l += (int)(fail.buffer[idx] * sfx_vol);
+                r += (int)(fail.buffer[idx+1] * sfx_vol);
+                fail_pos++;
+            }
+        }
         out[2*i]   = clamp16(l);
         out[2*i+1] = clamp16(r);
     }
@@ -79,8 +87,10 @@ void audio_init(void) {
 
     music_ok = load_mp3("Game Music.mp3", &music);
     sfx_ok   = load_mp3("dbsound-short-simple-whoosh-609448.mp3", &sfx);
+    fail_ok  = load_mp3("Fail.mp3", &fail);
     if (music_ok) music_ch = music.channels;
     if (sfx_ok)   sfx_ch   = sfx.channels;
+    if (fail_ok)  fail_ch  = fail.channels;
 
     SDL_AudioSpec want;
     SDL_zero(want);
@@ -98,15 +108,20 @@ void audio_shutdown(void) {
     if (dev) { SDL_CloseAudioDevice(dev); dev = 0; }
     if (music_ok) { free(music.buffer); music_ok = 0; }
     if (sfx_ok)   { free(sfx.buffer);   sfx_ok = 0; }
+    if (fail_ok)  { free(fail.buffer);  fail_ok = 0; }
 }
 
 void audio_debug(void) {
-    fprintf(stderr, "AUDIO music=%d sfx=%d dev=%u music_samples=%zu sfx_samples=%zu vol=%.2f/%.2f\n",
-            music_ok, sfx_ok, dev, music.samples, sfx.samples, music_vol, sfx_vol);
+    fprintf(stderr, "AUDIO music=%d sfx=%d fail=%d dev=%u vol=%.2f/%.2f\n",
+            music_ok, sfx_ok, fail_ok, dev, music_vol, sfx_vol);
 }
 
 void audio_play_click(void) {
     if (sfx_ok) sfx_pos = 0;
+}
+
+void audio_play_fail(void) {
+    if (fail_ok) fail_pos = 0;
 }
 
 void audio_set_music_volume(float v) { music_vol = v; }
