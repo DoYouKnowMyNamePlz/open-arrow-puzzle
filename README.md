@@ -1,7 +1,7 @@
 # Open Arrow Puzzle
 
-A small arrow-escape puzzle game for Linux. Tap an arrow to pull its line out
-of the board, following every bend. A line can only escape when its path is
+A small arrow escape puzzle game for Linux. Tap an arrow to pull its line out
+of the board. A line can only escape when its path is
 clear, so the order of taps matters. Clear all lines to finish the level.
 
 <img width="360" height="360" alt="OIG3 o6" src="https://github.com/user-attachments/assets/0edbba9a-719e-4eaa-9b4d-f6f7f4693118" />
