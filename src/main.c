@@ -1139,6 +1139,7 @@ int main(int argc, char **argv) {
     if (!r) { fprintf(stderr, "Renderer failed: %s\n", SDL_GetError()); return 1; }
     SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
     audio_init();
+    if (getenv("OAUDIO_DEBUG")) audio_debug();
 
     int current = load_progress();
     gen_level(&level, current);

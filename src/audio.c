@@ -100,6 +100,11 @@ void audio_shutdown(void) {
     if (sfx_ok)   { free(sfx.buffer);   sfx_ok = 0; }
 }
 
+void audio_debug(void) {
+    fprintf(stderr, "AUDIO music=%d sfx=%d dev=%u music_samples=%zu sfx_samples=%zu vol=%.2f/%.2f\n",
+            music_ok, sfx_ok, dev, music.samples, sfx.samples, music_vol, sfx_vol);
+}
+
 void audio_play_click(void) {
     if (sfx_ok) sfx_pos = 0;
 }

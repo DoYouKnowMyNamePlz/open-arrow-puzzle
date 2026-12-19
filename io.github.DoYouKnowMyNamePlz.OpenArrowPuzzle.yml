@@ -9,6 +9,7 @@ finish-args:
   - --socket=x11
   - --socket=wayland
   - --device=dri
+  - --socket=pulseaudio
 
 modules:
   - name: open-arrow-puzzle
