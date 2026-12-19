@@ -48,7 +48,13 @@ make
 
 ## Audio credits
 
-See `Music Attributions.txt` for the music and sound-effect credits.
+Game music: DoYouKnowMyNamePlz
+
+dbsound-short-simple-whoosh Sound Effect by Aleksandar
+Pixabay: https://pixabay.com/users/fixtheaudio-46267576/
+
+film-special-effects-failed-red_circle by u_3bsnvt0dsu
+Pixabay: https://pixabay.com/users/u_3bsnvt0dsu-48554563/
 
 ## Files
 
