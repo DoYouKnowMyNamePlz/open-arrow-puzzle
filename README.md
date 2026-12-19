@@ -38,18 +38,13 @@ make
 |---|---|
 | Pull an arrow | Left-click on its line |
 | Pan the board | Left-click and drag |
-| Toggle grid lines | Small `#` box at top-right, `G`, or pause menu |
+| Toggle grid lines | Small `#` box at top-right, `G` |
 | Zoom | Mouse wheel, `+` / `-` |
-| Pause menu | `Esc`, `P`, or the pause button |
+| Pause menu | `Esc`, `P` |
 | Restart level | `R` |
 | Previous / next level | `<` / `>` or arrow keys |
 | Quit | `Q` |
 
-The pause menu has Resume, Restart, Previous, Next and Level Select, plus
-MUSIC and SOUND sliders — open it with `Esc` or `P`. Levels unlock in order:
-each level becomes available after the previous one is cleared. Every level
-gives you five hearts. Music plays continuously; the whoosh sound plays when
-you release an arrow, and Fail.mp3 plays when a tap costs a heart.
 
 ## Audio credits
 
